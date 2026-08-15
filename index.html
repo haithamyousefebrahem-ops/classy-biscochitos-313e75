@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كافي صول</title>
+<meta name="description" content="كافي صول - تجربة قهوة استثنائية في قلب المدينة">
+<meta name="keywords" content="كافي صول, قهوة, مشروبات, حلويات, ليبيا">
+<meta property="og:title" content="كافي صول">
+<meta property="og:description" content="تجربة قهوة استثنائية">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--primary:#1a1a2e;
+--secondary:#16213e;
+--accent:#e8b84b;
+--accent2:#c9943a;
+--text:#f0f0f0;
+--text-muted:#a0a0b0;
+--card-bg:rgba(255,255,255,0.05);
+--card-border:rgba(232,184,75,0.2);
+--success:#4caf50;
+--danger:#f44336;
+--gradient:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);
+--font-ar:'Tajawal',sans-serif;
+}
+body{font-family:var(--font-ar);background:var(--gradient);min-height:100vh;color:var(--text);overflow-x:hidden}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback,useMemo}=React;
+
+// ===================== DEFAULT DATA =====================
+const DEFAULT_DATA={
+  settings:{
+    cafeName:"كافي صول",
+    tagline:"تجربة قهوة استثنائية",
+    about:"نحن كافي صول، نقدم لكم أجود أنواع القهوة والمشروبات في أجواء راقية ومريحة. هدفنا أن نجعل كل زيارة تجربة لا تُنسى.",
+    phone:"+218911234567",
+    whatsapp:"+218911234567",
+    email:"info@cafesoul.ly",
+    address:"طرابلس، ليبيا",
+    logo:"",
+    cover:"",
+    coverImages:[],
+    primaryColor:"#e8b84b",
+    bgColor:"#1a1a2e",
+    isOpen:true,
+    password:"admin123",
+    currency:"د.ل",
+    workHours:{
+      sat:{open:"08:00",close:"23:00",active:true},
+      sun:{open:"08:00",close:"23:00",active:true},
+      mon:{open:"08:00",close:"23:00",active:true},
+      tue:{open:"08:00",close:"23:00",active:true},
+      wed:{open:"08:00",close:"23:00",active:true},
+      thu:{open:"08:00",close:"00:00",active:true},
+      fri:{open:"10:00",close:"00:00",active:true}
+    },
+    social:{
+      instagram:"",tiktok:"",facebook:"",twitter:"",snapchat:"",youtube:"",telegram:"",linkedin:""
+    },
+    delivery:{
+      enabled:true,
+      areas:[
+        {id:1,name:"وسط المدينة",price:5},
+        {id:2,name:"منطقة الظهرة",price:8},
+        {id:3,name:"السواني",price:12},
+        {id:4,name:"جنزور",price:15}
+      ]
+    },
+    tableService:{enabled:true,tableCount:20,tablePriceAdd:0},
+    pickup:{enabled:true},
+    seo:{title:"كافي صول - أجود القهوة",description:"كافي صول يقدم أجود أنواع القهوة والمشروبات",keywords:"كافي,قهوة,مشروبات,حلويات"},
+    language:"ar",
+    viewMode:"grid",
+    githubRepo:"",
+    githubToken:"",
+    stats:{totalOrders:0,totalRevenue:0,popularItems:[]}
+  },
+  categories:[
+    {id:1,name:"القهوة الساخنة",icon:"☕",color:"#8B4513",active:true},
+    {id:2,name:"المشروبات الباردة",icon:"🧊",color:"#4169E1",active:true},
+    {id:3,name:"الحلويات",icon:"🍰",color:"#FF69B4",active:true},
+    {id:4,name:"الوجبات الخفيفة",icon:"🥪",color:"#228B22",active:true}
+  ],
+  items:[
+    {id:1,catId:1,name:"إسبريسو",description:"قهوة إيطالية أصيلة",price:4,image:"",available:true,featured:true,tablePriceAdd:0},
+    {id:2,catId:1,name:"كابتشينو",description:"قهوة مع رغوة الحليب",price:7,image:"",available:true,featured:true,tablePriceAdd:1},
+    {id:3,catId:1,name:"لاتيه",description:"قهوة مع حليب كريمي",price:8,image:"",available:true,featured:false,tablePriceAdd:1},
+    {id:4,catId:2,name:"موكا باردة",description:"قهوة شوكولاتة باردة",price:10,image:"",available:true,featured:true,tablePriceAdd:2},
+    {id:5,catId:2,name:"فرابتشينو",description:"مشروب قهوة مثلج كريمي",price:12,image:"",available:true,featured:false,tablePriceAdd:2},
+    {id:6,catId:3,name:"تشيز كيك",description:"كيك الجبن الكريمي",price:15,image:"",available:true,featured:true,tablePriceAdd:0},
+    {id:7,catId:4,name:"ساندويتش دجاج",description:"ساندويتش دجاج مشوي",price:18,image:"",available:true,featured:false,tablePriceAdd:0}
+  ]
+};
+
+// ===================== STORAGE =====================
+const STORE_KEY="cafesoul_v3";
+const loadData=()=>{try{const s=localStorage.getItem(STORE_KEY);return s?JSON.parse(s):DEFAULT_DATA}catch{return DEFAULT_DATA}};
+const saveData=(d)=>{try{localStorage.setItem(STORE_KEY,JSON.stringify(d))}catch{}};
+
+// ===================== ICONS =====================
+const Icon=({name,size=20,color="currentColor"})=>{
+  const icons={
+    menu:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
+    close:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+    cart:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>,
+    plus:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+    minus:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+    trash:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>,
+    settings:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
+    search:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+    star:<svg width={size} height={size} viewBox="0 0 24 24" fill={color} stroke={color} strokeWidth="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+    whatsapp:<svg width={size} height={size} viewBox="0 0 24 24" fill={color}><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>,
+    image:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>,
+    upload:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>,
+    github:<svg width={size} height={size} viewBox="0 0 24 24" fill={color}><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>,
+    edit:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+    lock:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>,
+    copy:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>,
+    sync:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>,
+    eye:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>,
+    grid:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>,
+    list:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>,
+    map:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>,
+    check:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>,
+    info:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
+    tag:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>,
+    phone:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.59 1.18h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6.09 6.09l1.18-1.18a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
+    back:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><polyline points="9 18 3 12 9 6"/><line x1="3" y1="12" x2="21" y2="12"/></svg>,
+    location:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>,
+    chart:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
+    clock:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+    link:<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>,
+  };
+  return icons[name]||<span>{name}</span>;
+};
+
+// ===================== SOCIAL ICONS =====================
+const SocialIcon=({platform,size=24})=>{
+  const socials={
+    instagram:<svg width={size} height={size} viewBox="0 0 24 24" fill="url(#ig)"><defs><radialGradient id="ig" cx="30%" cy="107%"><stop offset="0%" stopColor="#fdf497"/><stop offset="5%" stopColor="#fdf497"/><stop offset="45%" stopColor="#fd5949"/><stop offset="60%" stopColor="#d6249f"/><stop offset="90%" stopColor="#285AEB"/></radialGradient></defs><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="white"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="white" strokeWidth="2" strokeLinecap="round"/></svg>,
+    tiktok:<svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.79 1.54V6.78a4.85 4.85 0 0 1-1.02-.09z"/></svg>,
+    facebook:<svg width={size} height={size} viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>,
+    twitter:<svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>,
+    snapchat:<svg width={size} height={size} viewBox="0 0 24 24" fill="#FFFC00"><path d="M12.166.006c1.123-.013 3.946.289 5.412 3.003.504.94.408 2.51.33 3.556a.26.26 0 0 0 .163.266c.213.085.558.05.885-.03.193-.046.394.022.503.166.11.143.107.338-.005.479-.234.295-.674.592-1.226.748-.039.01-.064.048-.06.088.14.44.357.897.63 1.296.773 1.137 1.926 1.854 3.314 2.08a.208.208 0 0 1 .175.205c-.001.098-.07.182-.166.202-.67.139-1.224.3-1.648.478-.195.082-.317.277-.302.487.032.44.248.765.535 1.032.24.224.286.588.103.858-.183.27-.523.365-.808.226-.32-.155-.6-.33-.884-.51-.524-.33-1.066-.669-1.702-.82a6.41 6.41 0 0 0-1.534-.168c-.521 0-1.04.056-1.534.168-.636.151-1.178.49-1.702.82-.284.18-.564.355-.884.51-.285.14-.625.044-.808-.226-.183-.27-.137-.634.103-.858.287-.267.503-.593.535-1.032.015-.21-.107-.405-.302-.487-.424-.178-.978-.34-1.648-.478-.096-.02-.165-.104-.166-.202a.208.208 0 0 1 .175-.205c1.388-.226 2.541-.943 3.314-2.08.273-.399.49-.856.63-1.296a.09.09 0 0 0-.06-.088c-.552-.156-.992-.453-1.226-.748-.112-.141-.115-.336-.005-.479.109-.144.31-.212.503-.166.327.08.672.115.885.03a.26.26 0 0 0 .163-.266c-.078-1.046-.174-2.616.33-3.556C8.22.295 11.043-.007 12.166.006z"/></svg>,
+    youtube:<svg width={size} height={size} viewBox="0 0 24 24" fill="#FF0000"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>,
+    telegram:<svg width={size} height={size} viewBox="0 0 24 24" fill="#229ED9"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>,
+    linkedin:<svg width={size} height={size} viewBox="0 0 24 24" fill="#0A66C2"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+  };
+  return socials[platform]||null;
+};
+
+// ===================== IMAGE UPLOAD =====================
+const ImageUpload=({value,onChange,label,className=""})=>{
+  const ref=useRef();
+  const handleFile=(e)=>{
+    const f=e.target.files[0];
+    if(!f)return;
+    const r=new FileReader();
+    r.onload=(ev)=>onChange(ev.target.result);
+    r.readAsDataURL(f);
+  };
+  return(
+    <div className={`img-upload ${className}`} onClick={()=>ref.current.click()} style={{cursor:"pointer",border:"2px dashed rgba(232,184,75,0.4)",borderRadius:12,padding:16,textAlign:"center",background:"rgba(232,184,75,0.05)",transition:"all .2s"}}>
+      <input ref={ref} type="file" accept="image/*" onChange={handleFile} style={{display:"none"}}/>
+      {value?<img src={value} alt={label} style={{maxHeight:120,maxWidth:"100%",borderRadius:8,objectFit:"cover"}}/>
+      :<div style={{color:"#e8b84b",opacity:.7}}>
+        <Icon name="upload" size={32} color="#e8b84b"/>
+        <div style={{marginTop:8,fontSize:13}}>{label||"رفع صورة"}</div>
+      </div>}
+    </div>
+  );
+};
+
+// ===================== MAIN APP =====================
+const App=()=>{
+  const [data,setData]=useState(loadData);
+  const [view,setView]=useState("menu"); // menu | admin | order
+  const [adminAuth,setAdminAuth]=useState(false);
+  const [cart,setCart]=useState([]);
+  const [searchQ,setSearchQ]=useState("");
+  const [activeCat,setActiveCat]=useState(null);
+  const [toast,setToast]=useState(null);
+  const [adminTab,setAdminTab]=useState("dashboard");
+  const [orderType,setOrderType]=useState(null); // delivery | pickup | table
+  const [orderStep,setOrderStep]=useState(1);
+  const [tableNo,setTableNo]=useState("");
+  const [deliveryArea,setDeliveryArea]=useState(null);
+  const [customerInfo,setCustomerInfo]=useState({name:"",phone:""});
+  const [viewMode,setViewMode]=useState("grid");
+  const [lang,setLang]=useState("ar");
+  const [syncStatus,setSyncStatus]=useState("");
+  const [itemModal,setItemModal]=useState(null);
+  const [editItem,setEditItem]=useState(null);
+  const [editCat,setEditCat]=useState(null);
+  const [showCoverSlider,setShowCoverSlider]=useState(0);
+  const [passwordInput,setPasswordInput]=useState("");
+  const [pwError,setPwError]=useState("");
+  const [showPass,setShowPass]=useState(false);
+
+  const s=data.settings;
+  const categories=data.categories.filter(c=>c.active);
+  const items=data.items;
+
+  useEffect(()=>{saveData(data)},[data]);
+
+  const updateSettings=(upd)=>setData(d=>({...d,settings:{...d.settings,...upd}}));
+  const showToast=(msg,type="success")=>{setToast({msg,type});setTimeout(()=>setToast(null),3000)};
+
+  // Cart
+  const addToCart=(item,qty=1)=>{
+    setCart(c=>{
+      const ex=c.find(i=>i.id===item.id);
+      if(ex)return c.map(i=>i.id===item.id?{...i,qty:i.qty+qty}:i);
+      return [...c,{...item,qty}];
+    });
+    showToast(`تمت إضافة ${item.name}`);
+  };
+  const removeFromCart=(id)=>setCart(c=>c.filter(i=>i.id!==id));
+  const updateQty=(id,qty)=>{
+    if(qty<1){removeFromCart(id);return;}
+    setCart(c=>c.map(i=>i.id===id?{...i,qty}:i));
+  };
+  const cartCount=cart.reduce((a,i)=>a+i.qty,0);
+  const cartTotal=cart.reduce((a,i)=>{
+    let p=i.price;
+    if(orderType==="table"&&i.tablePriceAdd)p+=i.tablePriceAdd;
+    return a+(p*i.qty);
+  },0);
+  const deliveryFee=orderType==="delivery"&&deliveryArea?deliveryArea.price:0;
+  const grandTotal=cartTotal+deliveryFee;
+
+  // Filter items
+  const filteredItems=useMemo(()=>{
+    let it=items.filter(i=>i.available);
+    if(activeCat)it=it.filter(i=>i.catId===activeCat);
+    if(searchQ)it=it.filter(i=>i.name.includes(searchQ)||i.description.includes(searchQ));
+    return it;
+  },[items,activeCat,searchQ]);
+
+  // Send order via WhatsApp
+  const sendOrder=()=>{
+    let msg=`🌟 *طلب جديد - كافي صول*\n\n`;
+    if(orderType==="delivery"){
+      msg+=`🚚 *طلب توصيل*\n`;
+      msg+=`📍 المنطقة: ${deliveryArea?.name||""}\n`;
+    } else if(orderType==="pickup"){
+      msg+=`🏪 *طلب استلام من المحل*\n`;
+    } else {
+      msg+=`🪑 *طلب على الطاولة رقم: ${tableNo}*\n`;
+    }
+    msg+=`\n👤 الاسم: ${customerInfo.name}\n📞 الهاتف: ${customerInfo.phone}\n\n`;
+    msg+=`📋 *تفاصيل الطلب:*\n`;
+    cart.forEach(i=>{
+      let p=i.price;
+      if(orderType==="table"&&i.tablePriceAdd)p+=i.tablePriceAdd;
+      msg+=`• ${i.name} × ${i.qty} = ${p*i.qty} ${s.currency}\n`;
+    });
+    msg+=`\n💰 *المجموع الفرعي: ${cartTotal} ${s.currency}*`;
+    if(deliveryFee>0)msg+=`\n🚚 رسوم التوصيل: ${deliveryFee} ${s.currency}`;
+    msg+=`\n✅ *الإجمالي: ${grandTotal} ${s.currency}*`;
+    const encoded=encodeURIComponent(msg);
+    window.open(`https://wa.me/${s.whatsapp.replace(/\D/g,"")}?text=${encoded}`,"_blank");
+    // Update stats
+    setData(d=>({...d,settings:{...d.settings,stats:{
+      ...d.settings.stats,
+      totalOrders:(d.settings.stats.totalOrders||0)+1,
+      totalRevenue:(d.settings.stats.totalRevenue||0)+grandTotal
+    }}}));
+    setCart([]);setOrderType(null);setOrderStep(1);setView("menu");
+    showToast("تم إرسال طلبك بنجاح! 🎉");
+  };
+
+  // Admin auth
+  const handleAdminLogin=()=>{
+    if(passwordInput===s.password){setAdminAuth(true);setView("admin");setPwError("");}
+    else setPwError("كلمة المرور غير صحيحة");
+  };
+
+  // GitHub sync
+  const syncToGitHub=async()=>{
+    if(!s.githubRepo||!s.githubToken){showToast("يرجى إدخال بيانات GitHub أولاً","error");return;}
+    setSyncStatus("جاري المزامنة...");
+    try{
+      const content=btoa(unescape(encodeURIComponent(JSON.stringify(data,null,2))));
+      const [owner,repo]=s.githubRepo.split("/");
+      // Get SHA if exists
+      let sha="";
+      try{
+        const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data.json`,{headers:{"Authorization":`Bearer ${s.githubToken}`}});
+        if(r.ok){const j=await r.json();sha=j.sha;}
+      }catch{}
+      const body={message:`Update: ${new Date().toLocaleString("ar")}`,content};
+      if(sha)body.sha=sha;
+      const res=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data.json`,{
+        method:"PUT",headers:{"Authorization":`Bearer ${s.githubToken}`,"Content-Type":"application/json"},
+        body:JSON.stringify(body)
+      });
+      if(res.ok){setSyncStatus("تمت المزامنة ✅");showToast("تمت المزامنة مع GitHub بنجاح!");}
+      else{setSyncStatus("فشل ❌");showToast("فشل في المزامنة","error");}
+    }catch(e){setSyncStatus("خطأ ❌");showToast("خطأ في الاتصال","error");}
+    setTimeout(()=>setSyncStatus(""),4000);
+  };
+
+  const copyLink=()=>{
+    navigator.clipboard.writeText(window.location.href);
+    showToast("تم نسخ الرابط!");
+  };
+
+  // Cover slider effect
+  useEffect(()=>{
+    if(s.coverImages&&s.coverImages.length>1){
+      const t=setInterval(()=>setShowCoverSlider(p=>(p+1)%s.coverImages.length),4000);
+      return()=>clearInterval(t);
+    }
+  },[s.coverImages]);
+
+  // ===== STYLES =====
+  const css=`
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    :root{--acc:${s.primaryColor};--bg:${s.bgColor};--bg2:${s.bgColor}dd;--card:rgba(255,255,255,0.06);--border:rgba(255,255,255,0.1);--text:#f0f0f0;--muted:#9090a0}
+    body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl;overflow-x:hidden}
+    .app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;background:linear-gradient(160deg,var(--bg) 0%,${s.bgColor}cc 50%,var(--bg) 100%)}
+    
+    /* HEADER */
+    .header{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);background:${s.bgColor}e0;border-bottom:1px solid var(--border);padding:12px 16px}
+    .header-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .cafe-info{display:flex;align-items:center;gap:10px}
+    .cafe-logo{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--acc)}
+    .cafe-logo-placeholder{width:42px;height:42px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#000}
+    .cafe-name{font-size:16px;font-weight:800;color:var(--acc)}
+    .status-badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600}
+    .status-open{background:rgba(76,175,80,.2);color:#4caf50;border:1px solid rgba(76,175,80,.3)}
+    .status-closed{background:rgba(244,67,54,.2);color:#f44336;border:1px solid rgba(244,67,54,.3)}
+    .header-btns{display:flex;gap:6px;align-items:center}
+    .icon-btn{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px;cursor:pointer;color:var(--text);display:flex;align-items:center;position:relative;transition:.2s}
+    .icon-btn:active{transform:scale(.95)}
+    .cart-badge{position:absolute;top:-6px;right:-6px;background:var(--acc);color:#000;border-radius:50%;width:18px;height:18px;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+    
+    /* SEARCH */
+    .search-bar{margin:10px 0 0;position:relative}
+    .search-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 40px 10px 14px;color:var(--text);font-family:'Tajawal',sans-serif;font-size:14px;outline:none;transition:.2s}
+    .search-input:focus{border-color:var(--acc)}
+    .search-icon{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+    
+    /* COVER */
+    .cover{position:relative;height:200px;overflow:hidden;margin:-1px}
+    .cover img{width:100%;height:100%;object-fit:cover}
+    .cover-overlay{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 0%,transparent 60%)}
+    .cover-text{position:absolute;bottom:16px;left:16px;right:16px;text-align:center}
+    .cover-title{font-size:28px;font-weight:900;color:var(--acc);text-shadow:0 2px 20px rgba(0,0,0,.8)}
+    .cover-sub{font-size:14px;color:var(--text);opacity:.8}
+    
+    /* CATS */
+    .cats-scroll{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
+    .cats-scroll::-webkit-scrollbar{display:none}
+    .cat-chip{flex-shrink:0;padding:8px 16px;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;border:1px solid var(--border);background:var(--card);white-space:nowrap;display:flex;align-items:center;gap:6px;font-family:'Tajawal',sans-serif}
+    .cat-chip.active{background:var(--acc);color:#000;border-color:var(--acc)}
+    .cat-chip:active{transform:scale(.95)}
+    
+    /* FEATURED */
+    .featured-scroll{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:none}
+    .featured-scroll::-webkit-scrollbar{display:none}
+    .feat-card{flex-shrink:0;width:160px;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--border);cursor:pointer;transition:.2s}
+    .feat-card:active{transform:scale(.97)}
+    .feat-img{width:100%;height:100px;object-fit:cover;background:rgba(255,255,255,.05)}
+    .feat-img-ph{width:100%;height:100px;background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.02));display:flex;align-items:center;justify-content:center;font-size:32px}
+    .feat-info{padding:10px}
+    .feat-name{font-size:13px;font-weight:700}
+    .feat-price{font-size:12px;color:var(--acc);font-weight:600;margin-top:2px}
+    
+    /* ITEMS GRID */
+    .items-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 16px 100px}
+    .items-list{display:flex;flex-direction:column;gap:10px;padding:8px 16px 100px}
+    .item-card{border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--border);cursor:pointer;transition:.2s;position:relative}
+    .item-card:active{transform:scale(.98)}
+    .item-img{width:100%;height:130px;object-fit:cover}
+    .item-img-ph{width:100%;height:130px;background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.02));display:flex;align-items:center;justify-content:center;font-size:36px}
+    .item-body{padding:10px}
+    .item-name{font-size:14px;font-weight:700;margin-bottom:4px}
+    .item-desc{font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.5}
+    .item-footer{display:flex;align-items:center;justify-content:space-between}
+    .item-price{font-size:15px;font-weight:800;color:var(--acc)}
+    .add-btn{background:var(--acc);border:none;border-radius:8px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;flex-shrink:0}
+    .add-btn:active{transform:scale(.9)}
+    .item-unavail{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;border-radius:16px}
+    .unavail-badge{background:rgba(244,67,54,.2);border:1px solid #f44336;color:#f44336;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:700}
+    
+    /* LIST ITEM */
+    .item-list-card{display:flex;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;padding:10px;cursor:pointer}
+    .item-list-img{width:70px;height:70px;border-radius:10px;object-fit:cover;flex-shrink:0}
+    .item-list-ph{width:70px;height:70px;border-radius:10px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+    
+    /* ITEM MODAL */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+    .item-modal{width:100%;max-width:480px;background:var(--bg);border-radius:24px 24px 0 0;padding:0 0 32px;max-height:90vh;overflow-y:auto}
+    .modal-img{width:100%;height:220px;object-fit:cover}
+    .modal-img-ph{width:100%;height:220px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:64px}
+    .modal-body{padding:20px}
+    .modal-name{font-size:22px;font-weight:900}
+    .modal-desc{color:var(--muted);margin:8px 0 16px;line-height:1.7}
+    .qty-ctrl{display:flex;align-items:center;gap:16px;margin:16px 0}
+    .qty-btn{background:var(--card);border:1px solid var(--border);border-radius:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px}
+    .qty-num{font-size:20px;font-weight:700;min-width:32px;text-align:center}
+    .modal-add-btn{width:100%;background:var(--acc);color:#000;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;font-family:'Tajawal',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
+    
+    /* CART / ORDER */
+    .bottom-cart{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:12px 16px;background:${s.bgColor}f0;backdrop-filter:blur(20px);border-top:1px solid var(--border);z-index:150}
+    .cart-bar{background:var(--acc);border-radius:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+    .cart-bar-left{display:flex;align-items:center;gap:10px}
+    .cart-count-badge{background:rgba(0,0,0,.3);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;color:#000}
+    .cart-bar-title{font-size:15px;font-weight:800;color:#000}
+    .cart-bar-total{font-size:15px;font-weight:800;color:#000}
+    
+    /* ORDER PAGE */
+    .order-page{position:fixed;inset:0;background:var(--bg);z-index:300;overflow-y:auto;max-width:480px;margin:0 auto}
+    .order-header{padding:16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10;backdrop-filter:blur(20px)}
+    .order-title{font-size:18px;font-weight:800}
+    .order-body{padding:16px;padding-bottom:100px}
+    .order-section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+    .section-title{font-size:15px;font-weight:700;margin-bottom:12px;color:var(--acc)}
+    .type-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .type-card{border-radius:12px;border:2px solid var(--border);padding:14px 8px;text-align:center;cursor:pointer;transition:.2s;background:var(--card)}
+    .type-card.sel{border-color:var(--acc);background:rgba(232,184,75,.1)}
+    .type-card:active{transform:scale(.97)}
+    .type-icon{font-size:24px;margin-bottom:4px}
+    .type-label{font-size:12px;font-weight:600}
+    .area-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .area-card{border-radius:12px;border:2px solid var(--border);padding:12px;cursor:pointer;transition:.2s;background:var(--card)}
+    .area-card.sel{border-color:var(--acc);background:rgba(232,184,75,.1)}
+    .area-name{font-size:13px;font-weight:700}
+    .area-price{font-size:12px;color:var(--acc);margin-top:2px}
+    .order-input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;padding:12px;color:var(--text);font-family:'Tajawal',sans-serif;font-size:14px;outline:none;margin-bottom:8px;transition:.2s}
+    .order-input:focus{border-color:var(--acc)}
+    .cart-item-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+    .cart-item-row:last-child{border-bottom:none}
+    .cart-item-name{flex:1;font-size:14px;font-weight:600}
+    .cart-item-qty{display:flex;align-items:center;gap:8px}
+    .sm-qty-btn{background:var(--card);border:1px solid var(--border);border-radius:6px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .cart-item-price{font-size:13px;color:var(--acc);font-weight:700;min-width:60px;text-align:left}
+    .total-row{display:flex;justify-content:space-between;padding:8px 0;font-size:14px}
+    .total-row.grand{font-size:16px;font-weight:800;border-top:1px solid var(--border);padding-top:12px;margin-top:4px}
+    .submit-btn{width:100%;background:var(--acc);color:#000;border:none;border-radius:14px;padding:16px;font-size:17px;font-weight:800;cursor:pointer;font-family:'Tajawal',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px}
+    
+    /* ADMIN */
+    .admin-page{position:fixed;inset:0;background:var(--bg);z-index:400;overflow-y:auto;max-width:480px;margin:0 auto}
+    .admin-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:10;backdrop-filter:blur(20px)}
+    .admin-tabs{display:flex;overflow-x:auto;gap:4px;padding:10px 16px;scrollbar-width:none;border-bottom:1px solid var(--border)}
+    .admin-tabs::-webkit-scrollbar{display:none}
+    .a-tab{flex-shrink:0;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;border:1px solid var(--border);background:var(--card);font-family:'Tajawal',sans-serif;color:var(--text)}
+    .a-tab.active{background:var(--acc);color:#000;border-color:var(--acc)}
+    .admin-body{padding:14px 16px 80px}
+    .admin-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px}
+    .admin-card-title{font-size:15px;font-weight:700;margin-bottom:14px;color:var(--acc);display:flex;align-items:center;gap:8px}
+    .admin-input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:'Tajawal',sans-serif;font-size:14px;outline:none;margin-bottom:8px;transition:.2s}
+    .admin-input:focus{border-color:var(--acc)}
+    .admin-input::placeholder{color:var(--muted)}
+    textarea.admin-input{resize:vertical;min-height:80px;line-height:1.6}
+    .admin-label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block}
+    .admin-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+    .admin-btn{background:var(--acc);border:none;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Tajawal',sans-serif;color:#000;transition:.2s;display:flex;align-items:center;gap:6px}
+    .admin-btn:active{transform:scale(.97)}
+    .admin-btn.danger{background:rgba(244,67,54,.2);color:#f44336;border:1px solid rgba(244,67,54,.3)}
+    .admin-btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+    .switch{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0}
+    .switch input{opacity:0;width:0;height:0}
+    .slider{position:absolute;inset:0;background:rgba(255,255,255,.15);border-radius:24px;cursor:pointer;transition:.3s}
+    .slider:before{content:"";position:absolute;width:18px;height:18px;right:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+    input:checked+.slider{background:var(--acc)}
+    input:checked+.slider:before{transform:translateX(-20px)}
+    .item-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+    .item-row:last-child{border-bottom:none}
+    .item-row-img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex-shrink:0}
+    .item-row-ph{width:44px;height:44px;border-radius:8px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+    .item-row-info{flex:1;min-width:0}
+    .item-row-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .item-row-price{font-size:12px;color:var(--acc);font-weight:600}
+    .item-row-btns{display:flex;gap:6px;flex-shrink:0}
+    .sm-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px;cursor:pointer;color:var(--text);display:flex;align-items:center;transition:.2s}
+    .sm-btn:active{transform:scale(.9)}
+    .sm-btn.danger{border-color:rgba(244,67,54,.3);color:#f44336}
+    .color-row{display:flex;gap:10px;flex-wrap:wrap}
+    .color-swatch{width:36px;height:36px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:.2s}
+    .color-swatch.active{border-color:#fff}
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center}
+    .stat-num{font-size:24px;font-weight:900;color:var(--acc)}
+    .stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+    .hours-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+    .hours-label{width:55px;font-size:13px;font-weight:600;flex-shrink:0}
+    .time-input{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text);font-family:'Tajawal',sans-serif;font-size:13px;outline:none;width:90px}
+    .social-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .social-icon-wrap{width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+    .area-admin-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+    .area-name-input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);font-family:'Tajawal',sans-serif;font-size:13px;outline:none}
+    .area-price-input{width:80px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);font-family:'Tajawal',sans-serif;font-size:13px;outline:none;text-align:center}
+    
+    /* LOGIN */
+    .login-page{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:32px;text-align:center}
+    .login-icon{font-size:48px;margin-bottom:16px}
+    .login-title{font-size:22px;font-weight:800;color:var(--acc);margin-bottom:8px}
+    .login-sub{color:var(--muted);font-size:14px;margin-bottom:24px}
+    .login-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;color:var(--text);font-family:'Tajawal',sans-serif;font-size:15px;outline:none;text-align:center;letter-spacing:3px;margin-bottom:12px}
+    .login-input:focus{border-color:var(--acc)}
+    .login-btn{width:100%;background:var(--acc);border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;font-family:'Tajawal',sans-serif;color:#000}
+    .pw-error{color:#f44336;font-size:13px;margin-bottom:8px}
+    
+    /* TOAST */
+    .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(30,30,50,.97);border:1px solid var(--border);border-radius:12px;padding:12px 20px;font-size:14px;font-weight:600;z-index:9999;white-space:nowrap;animation:slideUp .3s ease;max-width:300px;text-align:center;backdrop-filter:blur(20px)}
+    .toast.success{border-color:rgba(76,175,80,.5);color:#4caf50}
+    .toast.error{border-color:rgba(244,67,54,.5);color:#f44336}
+    @keyframes slideUp{from{transform:translateX(-50%) translateY(20px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+    
+    /* MISC */
+    .section-header{padding:4px 16px 8px;display:flex;align-items:center;justify-content:space-between}
+    .section-heading{font-size:16px;font-weight:800}
+    .see-all{font-size:12px;color:var(--acc);cursor:pointer}
+    .empty{text-align:center;padding:40px 20px;color:var(--muted)}
+    .empty-icon{font-size:48px;margin-bottom:12px}
+    .divider{height:1px;background:var(--border);margin:8px 16px}
+    .about-page{padding:16px;padding-bottom:80px}
+    .about-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:12px;text-align:center}
+    .about-avatar{width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--acc);margin:0 auto 12px}
+    .about-name{font-size:20px;font-weight:800;color:var(--acc)}
+    .about-text{color:var(--muted);font-size:14px;line-height:1.8;margin-top:8px}
+    .social-icons-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+    .social-icon-btn{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;text-decoration:none}
+    .social-icon-btn:active{transform:scale(.9)}
+    .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:${s.bgColor}f5;backdrop-filter:blur(20px);border-top:1px solid var(--border);z-index:150;display:flex}
+    .nav-item{flex:1;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:.2s;color:var(--muted);font-size:10px;font-weight:600;position:relative}
+    .nav-item.active{color:var(--acc)}
+    .info-block{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+    .info-block:last-child{border-bottom:none}
+    .info-label{font-size:12px;color:var(--muted);min-width:60px}
+    .info-value{font-size:13px;font-weight:600}
+    .multi-img-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+    .multi-img{width:100%;height:70px;object-fit:cover;border-radius:8px}
+    .tag{background:rgba(232,184,75,.15);color:var(--acc);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:600;border:1px solid rgba(232,184,75,.3)}
+    .edit-form-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;display:flex;align-items:flex-end;justify-content:center}
+    .edit-form{width:100%;max-width:480px;background:var(--bg);border-radius:24px 24px 0 0;padding:20px;max-height:90vh;overflow-y:auto}
+    .edit-form-title{font-size:17px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+    select.admin-input{cursor:pointer}
+    option{background:#1a1a2e}
+    .sync-bar{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:8px}
+    .sync-status{font-size:12px;color:var(--muted);flex:1}
+    .copy-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--text);font-size:12px;font-family:'Tajawal',sans-serif;white-space:nowrap}
+  `;
+
+  const COLORS=["#e8b84b","#ff6b6b","#4ecdc4","#7c3aed","#10b981","#f59e0b","#3b82f6","#ec4899","#14b8a6","#f97316"];
+  const DAYS=["sat","sun","mon","tue","wed","thu","fri"];
+  const DAY_NAMES={"sat":"السبت","sun":"الأحد","mon":"الاثنين","tue":"الثلاثاء","wed":"الأربعاء","thu":"الخميس","fri":"الجمعة"};
+
+  // ===== VIEWS =====
+  // Item modal
+  const ItemModal=({item,onClose})=>{
+    const [qty,setQty]=useState(1);
+    const cat=data.categories.find(c=>c.id===item.catId);
+    const price=orderType==="table"&&item.tablePriceAdd?item.price+item.tablePriceAdd:item.price;
+    return(
+      <div className="modal-overlay" onClick={e=>{if(e.target.className==="modal-overlay")onClose()}}>
+        <div className="item-modal">
+          <div style={{position:"relative"}}>
+            {item.image?<img src={item.image} alt={item.name} className="modal-img"/>
+            :<div className="modal-img-ph">{cat?.icon||"☕"}</div>}
+            <button onClick={onClose} style={{position:"absolute",top:12,right:12,background:"rgba(0,0,0,.6)",border:"none",borderRadius:"50%",width:36,height:36,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:"#fff"}}>
+              <Icon name="close" size={18} color="#fff"/>
+            </button>
+          </div>
+          <div className="modal-body">
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:8}}>
+              <h2 className="modal-name">{item.name}</h2>
+              {item.featured&&<span className="tag">⭐ مميز</span>}
+            </div>
+            {item.description&&<p className="modal-desc">{item.description}</p>}
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+              <span style={{fontSize:22,fontWeight:900,color:"var(--acc)"}}>{price} {s.currency}</span>
+              {orderType==="table"&&item.tablePriceAdd>0&&<span style={{fontSize:11,color:"var(--muted)"}}>+{item.tablePriceAdd} {s.currency} للطاولة</span>}
+            </div>
+            <div className="qty-ctrl">
+              <button className="qty-btn" onClick={()=>setQty(q=>Math.max(1,q-1))}><Icon name="minus" size={16}/></button>
+              <span className="qty-num">{qty}</span>
+              <button className="qty-btn" onClick={()=>setQty(q=>q+1)}><Icon name="plus" size={16}/></button>
+              <span style={{color:"var(--muted)",fontSize:13}}>{(price*qty).toFixed(0)} {s.currency}</span>
+            </div>
+            <button className="modal-add-btn" onClick={()=>{addToCart(item,qty);onClose()}}>
+              <Icon name="cart" size={18} color="#000"/>
+              إضافة إلى الطلب
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Edit Item Form
+  const EditItemForm=({item,onSave,onClose})=>{
+    const [form,setForm]=useState(item||{name:"",description:"",price:0,catId:data.categories[0]?.id||1,image:"",available:true,featured:false,tablePriceAdd:0});
+    const set=(k,v)=>setForm(f=>({...f,[k]:v}));
+    return(
+      <div className="edit-form-overlay">
+        <div className="edit-form">
+          <div className="edit-form-title">
+            <span>{item?"تعديل صنف":"إضافة صنف جديد"}</span>
+            <button onClick={onClose} style={{background:"none",border:"none",cursor:"pointer",color:"var(--text)"}}><Icon name="close" size={20}/></button>
+          </div>
+          <ImageUpload value={form.image} onChange={v=>set("image",v)} label="صورة الصنف"/>
+          <div style={{height:10}}/>
+          <label className="admin-label">اسم الصنف</label>
+          <input className="admin-input" value={form.name} onChange={e=>set("name",e.target.value)} placeholder="اسم الصنف"/>
+          <label className="admin-label">الوصف</label>
+          <textarea className="admin-input" value={form.description} onChange={e=>set("description",e.target.value)} placeholder="وصف مختصر"/>
+          <label className="admin-label">السعر ({s.currency})</label>
+          <input className="admin-input" type="number" value={form.price} onChange={e=>set("price",+e.target.value)} placeholder="السعر"/>
+          {s.tableService?.enabled&&<>
+            <label className="admin-label">إضافة سعر الطاولة ({s.currency})</label>
+            <input className="admin-input" type="number" value={form.tablePriceAdd} onChange={e=>set("tablePriceAdd",+e.target.value)} placeholder="0"/>
+          </>}
+          <label className="admin-label">الفئة</label>
+          <select className="admin-input" value={form.catId} onChange={e=>set("catId",+e.target.value)}>
+            {data.categories.map(c=><option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+          </select>
+          <div className="admin-row">
+            <label style={{flex:1,fontSize:13}}>متاح للطلب</label>
+            <label className="switch"><input type="checkbox" checked={form.available} onChange={e=>set("available",e.target.checked)}/><span className="slider"/></label>
+          </div>
+          <div className="admin-row">
+            <label style={{flex:1,fontSize:13}}>صنف مميز</label>
+            <label className="switch"><input type="checkbox" checked={form.featured} onChange={e=>set("featured",e.target.checked)}/><span className="slider"/></label>
+          </div>
+          <button className="admin-btn" style={{width:"100%",justifyContent:"center",marginTop:8}} onClick={()=>onSave(form)}>
+            <Icon name="check" size={16} color="#000"/> حفظ الصنف
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  // Edit Category Form
+  const EditCatForm=({cat,onSave,onClose})=>{
+    const [form,setForm]=useState(cat||{name:"",icon:"🍽️",color:"#e8b84b",active:true});
+    const set=(k,v)=>setForm(f=>({...f,[k]:v}));
+    return(
+      <div className="edit-form-overlay">
+        <div className="edit-form">
+          <div className="edit-form-title">
+            <span>{cat?"تعديل فئة":"إضافة فئة جديدة"}</span>
+            <button onClick={onClose} style={{background:"none",border:"none",cursor:"pointer",color:"var(--text)"}}><Icon name="close" size={20}/></button>
+          </div>
+          <label className="admin-label">اسم الفئة</label>
+          <input className="admin-input" value={form.name} onChange={e=>set("name",e.target.value)} placeholder="اسم الفئة"/>
+          <label className="admin-label">الأيقونة (emoji)</label>
+          <input className="admin-input" value={form.icon} onChange={e=>set("icon",e.target.value)} placeholder="☕"/>
+          <div className="admin-row">
+            <label style={{flex:1,fontSize:13}}>مفعّلة</label>
+            <label className="switch"><input type="checkbox" checked={form.active} onChange={e=>set("active",e.target.checked)}/><span className="slider"/></label>
+          </div>
+          <button className="admin-btn" style={{width:"100%",justifyContent:"center",marginTop:8}} onClick={()=>onSave(form)}>
+            <Icon name="check" size={16} color="#000"/> حفظ الفئة
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  // ===== ADMIN TABS =====
+  const AdminDashboard=()=>(
+    <div>
+      <div className="admin-card">
+        <div className="admin-card-title"><Icon name="chart" size={18} color={s.primaryColor}/>الإحصائيات</div>
+        <div className="stat-grid">
+          <div className="stat-card"><div className="stat-num">{s.stats?.totalOrders||0}</div><div className="stat-label">إجمالي الطلبات</div></div>
+          <div className="stat-card"><div className="stat-num">{s.stats?.totalRevenue||0}</div><div className="stat-label">الإيرادات ({s.currency})</div></div>
+          <div className="stat-card"><div className="stat-num">{data.items.filter(i=>i.available).length}</div><div className="stat-label">أصناف متاحة</div></div>
+          <div className="stat-card"><div className="stat-num">{data.categories.filter(c=>c.active).length}</div><div className="stat-label">فئات نشطة</div></div>
+        </div>
+      </div>
+      <div className="admin-card">
+        <div className="admin-card-title"><Icon name="eye" size={18} color={s.primaryColor}/>حالة الكافي</div>
+        <div className="admin-row">
+          <span style={{flex:1,fontSize:14,fontWeight:600}}>{s.isOpen?"الكافي مفتوح الآن 🟢":"الكافي مغلق 🔴"}</span>
+          <label className="switch"><input type="checkbox" checked={s.isOpen} onChange={e=>updateSettings({isOpen:e.target.checked})}/><span className="slider"/></label>
+        </div>
+      </div>
+      <div className="admin-card">
+        <div className="admin-card-title"><Icon name="link" size={18} color={s.primaryColor}/>رابط المنيو</div>
+        <div style={{wordBreak:"break-all",fontSize:12,color:"var(--muted)",marginBottom:8,padding:8,background:"rgba(255,255,255,.05)",borderRadius:8}}>{window.location.href}</div>
+        <button className="admin-btn" onClick={copyLink}><Icon name="copy" size={14} color="#000"/> نسخ الرابط</button>
+      </div>
+      <div className="admin-card">
+        <div className="admin-card-title"><Icon name="github" size={18} color={s.primaryColor}/>مزامنة GitHub</div>
+        <label className="admin-label">رابط المستودع (owner/repo)</label>
+        <input className="admin-input" value={s.githubRepo} onChange={e=>updateSettings({githubRepo:e.target.value})} placeholder="username/cafe-soul"/>
+        <label className="admin-label">التوكن (Personal Access Token)</label>
+        <input className="admin-input" type="password" value={s.githubToken} onChange={e=>updateSettings({githubToken:e.target.value})} placeholder="ghp_..."/>
+        <div className="sync-bar">
+          <button className="admin-btn" onClick={syncToGitHub}><Icon name="sync" size={14} color="#000"/> مزامنة الآن</button>
+          <span className="sync-status">{syncStatus||"آخر مزامنة: —"}</span>
+          <button className="copy-btn" onClick={copyLink}><Icon name="copy" size={12}/> نسخ الرابط</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const AdminItems=()=>(
+    <div>
+      <div className="admin-card">
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+          <div className="admin-card-title" style={{margin:0}}><Icon name="tag" size={18} color={s.primaryColor}/>الأصناف</div>
+          <button className="admin-btn" onClick={()=>setEditItem({})}><Icon name="plus" size={14} color="#000"/> إضافة</button>
+        </div>
+        {data.items.map(item=>{
+          const cat=data.categories.find(c=>c.id===item.catId);
+          return(
+            <div key={item.id} className="item-row">
+              {item.image?<img src={item.image} className="item-row-img" alt={item.name}/>
+              :<div className="item-row-ph">{cat?.icon||"🍽️"}</div>}
+              <div className="item-row-info">
+                <div className="item-row-name">{item.name}</div>
+                <div className="item-row-price">{item.price} {s.currency} {!item.available&&"• غير متاح"}</div>
+              </div>
+              <label className="switch" style={{margin:"0 6px"}}>
+                <input type="checkbox" checked={item.available} onChange={e=>setData(d=>({...d,items:d.items.map(i=>i.id===item.id?{...i,available:e.target.checked}:i)}))}/>
+                <span className="slider"/>
+              </label>
+              <div className="item-row-btns">
+                <button className="sm-btn" onClick={()=>setEditItem(item)}><Icon name="edit" size={14}/></button>
+                <button className="sm-btn danger" onClick={()=>{if(confirm("حذف؟"))setData(d=>({...d,items:d.items.filter(i=>i.id!==item.id)}))}}><Icon name="trash" size={14}/></button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {editItem!==null&&<EditItemForm item={editItem?.id?editItem:null}
+        onSave={form=>{
+          if(editItem?.id){setData(d=>({...d,items:d.items.map(i=>i.id===editItem.id?{...i,...form}:i)}))}
+          else{setData(d=>({...d,items:[...d.items,{...form,id:Date.now()}]}))}
+          setEditItem(null);showToast("تم الحفظ ✅");
+        }}
+        onClose={()=>setEditItem(null)}/>}
+    </div>
+  );
+
+  const AdminCategories=()=>(
+    <div>
+      <div className="admin-card">
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+          <div className="admin-card-title" style={{margin:0}}><Icon name="tag" size={18} color={s.primaryColor}/>الفئات</div>
+          <button className="admin-btn" onClick={()=>setEditCat({})}><Icon name="plus" size={14} color="#000"/> إضافة</button>
+        </div>
+        {data.categories.map(cat=>(
+          <div key={cat.id} className="item-row">
+            <div style={{fontSize:24,width:40,textAlign:"center"}}>{cat.icon}</div>
+            <div className="item-row-info">
+              <div className="item-row-name">{cat.name}</div>
+              <div style={{fontSize:11,color:"var(--muted)"}}>{data.items.filter(i=>i.catId===cat.id).length} صنف</div>
+            </div>
+            <label className="switch" style={{margin:"0 6px"}}>
+              <input type="checkbox" checked={cat.active} onChange={e=>setData(d=>({...d,categories:d.categories.map(c=>c.id===cat.id?{...c,active:e.target.checked}:c)}))}/>
+              <span className="slider"/>
+            </label>
+            <div className="item-row-btns">
+              <button className="sm-btn" onClick={()=>setEditCat(cat)}><Icon name="edit" size={14}/></button>
+              <button className="sm-btn danger" onClick={()=>{if(confirm("حذف الفئة وأصنافها؟")){setData(d=>({...d,categories:d.categories.filter(c=>c.id!==cat.id),items:d.items.filter(i=>i.catId!==cat.id)}))}}}><Icon name="trash" size={14}/></button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {editCat!==null&&<EditCatForm cat={editCat?.id?editCat:null}
+        onSave={form=>{
+          if(editCat?.id){setData(d=>({...d,categories:d.categories.map(c=>c.id===editCat.id?{...c,...form}:c)}))}
+          else{setData(d=>({...d,categories:[...d.categories,{...form,id:Date.now()}]}))}
+          setEditCat(null);showToast("تم الحفظ ✅");
+        }}
+        onClose={()=>setEditCat(null)}/>}
+    </div>
+  );
+
+  const AdminSettings=()=>{
+    const [localS,setLocalS]=useState({...s});
+    const set=(k,v)=>setLocalS(ls=>({...ls,[k]:v}));
+    const save=()=>{updateSettings(localS);showToast("تم حفظ الإعدادات ✅")};
+
+    const updateDeliveryArea=(id,field,val)=>{
+      const areas=localS.delivery.areas.map(a=>a.id===id?{...a,[field]:val}:a);
+      setLocalS(ls=>({...ls,delivery:{...ls.delivery,areas}}));
+    };
+    const addArea=()=>{
+      const areas=[...localS.delivery.areas,{id:Date.now(),name:"منطقة جديدة",price:10}];
+      setLocalS(ls=>({...ls,delivery:{...ls.delivery,areas}}));
+    };
+    const removeArea=(id)=>{
+      const areas=localS.delivery.areas.filter(a=>a.id!==id);
+      setLocalS(ls=>({...ls,delivery:{...ls.delivery,areas}}));
+    };
+    const updateHours=(day,field,val)=>{
+      setLocalS(ls=>({...ls,workHours:{...ls.workHours,[day]:{...ls.workHours[day],[field]:val}}}));
+    };
+    const updateSocial=(k,v)=>{
+      setLocalS(ls=>({...ls,social:{...ls.social,[k]:v}}));
+    };
+
+    return(
+      <div>
+        {/* Basic */}
+        <div className="admin-card">
+          <div className="admin-card-title"><Icon name="info" size={18} color={s.primaryColor}/>معلومات الكافي</div>
+          <ImageUpload value={localS.logo} onChange={v=>set("logo",v)} label="شعار الكافي"/>
+          <div style={{height:10}}/>
+          <ImageUpload value={localS.cover} onChange={v=>set("cover",v)} label="صورة الغلاف الرئيسية"/>
+          <div style={{height:10}}/>
+          <label className="admin-label">اسم الكافي</label>
+          <input className="admin-input" value={localS.cafeName} onChange={e=>set("cafeName",e.target.value)}/>
+          <label className="admin-label">الشعار (tagline)</label>
+          <input className="admin-input" value={localS.tagline} onChange={e=>set("tagline",e.target.value)}/>
+          <label className="admin-label">نبذة عنا</label>
+          <textarea className="admin-input" value={localS.about} onChange={e=>set("about",e.target.value)} rows={4}/>
+          <label className="admin-label">رقم الواتساب</label>
+          <input className="admin-input" value={localS.whatsapp} onChange={e=>set("whatsapp",e.target.value)} dir="ltr"/>
+          <label className="admin-label">العنوان</label>
+          <input className="admin-input" value={localS.address} onChange={e=>set("address",e.target.value)}/>
+          <label className="admin-label">البريد الإلكتروني</label>
+          <input className="admin-input" value={localS.email} onChange={e=>set("email",e.target.value)} dir="ltr"/>
+        </div>
+
+        {/* Colors */}
+        <div className="admin-card">
+          <div className="admin-card-title"><Icon name="edit" size={18} color={s.primaryColor}/>الألوان والمظهر</div>
+          <label className="admin-label">اللون الرئيسي</label>
+          <div className="color-row" style={{marginBottom:12}}>
+            {COLORS.map(c=><div key={c} className={`color-swatch ${localS.primaryColor===c?"active":""}`} style={{background:c}} onClick={()=>set("primaryColor",c)}/>)}
+            <input type="color" value={localS.primaryColor} onChange={e=>set("primaryColor",e.target.value)} style={{width:36,height:36,borderRadius:"50%",border:"none",cursor:"pointer",background:"none"}}/>
+          </div>
+          <label className="admin-label">لون الخلفية</label>
+          <div className="color-row">
+            {["#1a1a2e","#0d1117","#1e1e2e","#2d1b69","#1a2744","#0f2027","#2c1810","#1a1a1a"].map(c=>
+              <div key={c} className={`color-swatch ${localS.bgColor===c?"active":""}`} style={{background:c,border:"1px solid rgba(255,255,255,.2)"}} onClick={()=>set("bgColor",c)}/>
+            )}
+            <input type="color" value={localS.bgColor} onChange={e=>set("bgColor",e.target.value)} style={{width:36,height:36,borderRadius:"50%",border:"none",cursor:"pointer",background:"none"}}/>
+          </div>
+          <div style={{marginTop:12}}>
+            <label className="admin-label">طريقة العرض الافتراضية</label>
+            <div style={{display:"flex",gap:8}}>
+              <button className={`admin-btn ${localS.viewMode==="grid"?"":"secondary"}`} onClick={()=>set("viewMode","grid")}><Icon name="grid" size={14} color={localS.viewMode==="grid"?"#000":"currentColor"}/> شبكة</button>
+              <button className={`admin-btn ${localS.viewMode==="list"?"":"secondary"}`} onClick={()=>set("viewMode","list")}><Icon name="list" size={14} color={localS.viewMode==="list"?"#000":"currentColor"}/> قائمة</button>
+            </div>
+          </div>
+        </div>
+
+        {/* Delivery */}
+        <div className="admin-card">
+          <div className="admin-card-title"><Icon name="map" size={18} color={s.primaryColor}/>خدمات الطلب</div>
+          <div className="admin-row">
+            <span style={{flex:1,fontSize:13,fontWeight:600}}>خدمة التوصيل</span>
+            <label className="switch"><input type="checkbox" checked={localS.delivery?.enabled} onChange={e=>setLocalS(ls=>({...ls,delivery:{...ls.delivery,enabled:e.target.checked}}))}/><span className="slider"/></label>
+          </div>
+          {localS.delivery?.enabled&&<>
+            <div style={{marginTop:8,marginBottom:8}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+                <label className="admin-label" style={{marginBottom:0}}>مناطق التوصيل والأسعار</label>
+                <button className="admin-btn" style={{padding:"6px 10px",fontSize:12}} onClick={addArea}><Icon name="plus" size={12} color="#000"/> إضافة</button>
+              </div>
+              {localS.delivery.areas.map(a=>(
+                <div key={a.id} className="area-admin-row">
+                  <input className="area-name-input" value={a.name} onChange={e=>updateDeliveryArea(a.id,"name",e.target.value)} placeholder="اسم المنطقة"/>
+                  <input className="area-price-input" type="number" value={a.price} onChange={e=>updateDeliveryArea(a.id,"price",+e.target.value)} placeholder="السعر"/>
+                  <button className="sm-btn danger" onClick={()=>removeArea(a.id)}><Icon name="trash" size={13}/></button>
+                </div>
+              ))}
+            </div>
+          </>}
+          <div className="admin-row" style={{marginTop:8}}>
+            <span style={{flex:1,fontSize:13,fontWeight:600}}>خدمة الاستلام</span>
+            <label className="switch"><input type="checkbox" checked={localS.pickup?.enabled} onChange={e=>setLocalS(ls=>({...ls,pickup:{...ls.pickup,enabled:e.target.checked}}))}/><span className="slider"/></label>
+          </div>
+          <div className="admin-row">
+            <span style={{flex:1,fontSize:13,fontWeight:600}}>خدمة الطاولة</span>
+            <label className="switch"><input type="checkbox" checked={localS.tableService?.enabled} onChange={e=>setLocalS(ls=>({...ls,tableService:{...ls.tableService,enabled:e.target.checked}}))}/><span className="slider"/></label>
+          </div>
+          {localS.tableService?.enabled&&<>
+            <label className="admin-label">عدد الطاولات</label>
+            <input className="admin-input" type="number" value={localS.tableService?.tableCount||20} onChange={e=>setLocalS(ls=>({...ls,tableService:{...ls.tableService,tableCount:+e.target.value}}))}/>
+          </>}
+        </div>
+
+        {/* Hours */}
+        <div className="admin-card">
+          <div className="admin-card-title"><Icon name="clock" size={18} color={s.primaryColor}/>أوقات العمل</div>
+          {DAYS.map(day=>(
+            <div key={day} className="hours-row">
+              <span className="hours-label">{DAY_NAMES[day]}</span>
+              <label className="switch"><input type="checkbox" checked={localS.workHours?.[day]?.active} onChange={e=>updateHours(day,"active",e.target.checked)}/><span className="slider"/></label>
+              {localS.workHours?.[day]?.active&&<>
+                <input className="time-input" type="time" value={localS.workHours?.[day]?.open||"08:00"} onChange={e=>updateHours(day,"open",e.target.value)}/>
+                <span style={{color:"var(--muted)",fontSize:12}}>-</span>
+                <input className="time-input" type="time" value={localS.workHours?.[day]?.close||"23:00"} onChange={e=>updateHours(day,"close",e.target.value)}/>
+              </>}
+            </div>
+          ))}
+        </div>
+
+        {/* Social */}
+        <div className="admin-card">
+          <div className="admin-card-title"><Icon name="link" size={18} color={s.primaryColor}/>التواصل الاجتماعي</div>
+          {[["instagram","إنستغرام"],["tiktok","تيك توك"],["facebook","فيسبوك"],["twitter","X (تويتر)"],["snapchat","سناب شات"],["youtube","يوتيوب"],["telegram","تيليغرام"],["linkedin","لينكد إن"]].map(([k,label])=>(
+            <div key={k} className="social-row">
+              <div className="social-icon-wrap"><SocialIcon platform={k} size={22}/></div>
+              <input className="admin-input" style={{margin:0,flex:1}} value={localS.social?.[k]||""} onChange={e=>updateSocial(k,e.target.value)} placeholder={`رابط ${label}`} dir="ltr"/>
+            </div>
+          ))}
+        </div>
+
+        {/* SEO */}
+        <div className="admin-card">
+          <div className="admin-card-title"><Icon name="search" size={18} color={s.primaryColor}/>تحسين محركات البحث (SEO)</div>
+          <label className="admin-label">عنوان الصفحة</label>
+          <input className="admin-input" value={localS.seo?.title||""} onChange={e=>setLocalS(ls=>({...ls,seo:{...ls.seo,title:e.target.value}}))} placeholder="عنوان SEO"/>
+          <label className="admin-label">الوصف</label>
+          <textarea className="admin-input" value={localS.seo?.description||""} onChange={e=>setLocalS(ls=>({...ls,seo:{...ls.seo,description:e.target.value}}))} placeholder="وصف SEO" rows={3}/>
+          <label className="admin-label">الكلمات المفتاحية</label>
+          <input className="admin-input" value={localS.seo?.keywords||""} onChange={e=>setLocalS(ls=>({...ls,seo:{...ls.seo,keywords:e.target.value}}))} placeholder="كلمة1, كلمة2, ..."/>
+        </div>
+
+        {/* Password */}
+        <div className="admin-card">
+          <div className="admin-card-title"><Icon name="lock" size={18} color={s.primaryColor}/>كلمة المرور</div>
+          <label className="admin-label">كلمة المرور الجديدة</label>
+          <input className="admin-input" type={showPass?"text":"password"} value={localS.password} onChange={e=>set("password",e.target.value)}/>
+          <div className="admin-row">
+            <label style={{flex:1,fontSize:13}}>إظهار كلمة المرور</label>
+            <label className="switch"><input type="checkbox" checked={showPass} onChange={e=>setShowPass(e.target.checked)}/><span className="slider"/></label>
+          </div>
+        </div>
+
+        <button className="admin-btn" style={{width:"100%",justifyContent:"center",padding:14,fontSize:16}} onClick={save}>
+          <Icon name="check" size={18} color="#000"/> حفظ جميع الإعدادات
+        </button>
+      </div>
+    );
+  };
+
+  const AdminCovers=()=>{
+    const [imgs,setImgs]=useState(s.coverImages||[]);
+    const addImg=(src)=>setImgs(p=>[...p,src]);
+    const removeImg=(i)=>setImgs(p=>p.filter((_,j)=>j!==i));
+    const save=()=>{updateSettings({coverImages:imgs});showToast("تم حفظ الصور ✅")};
+    return(
+      <div className="admin-card">
+        <div className="admin-card-title"><Icon name="image" size={18} color={s.primaryColor}/>صور الغلاف المتعددة</div>
+        <ImageUpload value={null} onChange={addImg} label="إضافة صورة غلاف"/>
+        <div className="multi-img-grid" style={{marginTop:12}}>
+          {imgs.map((img,i)=>(
+            <div key={i} style={{position:"relative"}}>
+              <img src={img} className="multi-img" alt={`غلاف ${i+1}`}/>
+              <button onClick={()=>removeImg(i)} style={{position:"absolute",top:2,right:2,background:"rgba(244,67,54,.8)",border:"none",borderRadius:"50%",width:20,height:20,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
+                <Icon name="close" size={10} color="#fff"/>
+              </button>
+            </div>
+          ))}
+        </div>
+        <button className="admin-btn" style={{width:"100%",justifyContent:"center",marginTop:12}} onClick={save}>
+          <Icon name="check" size={14} color="#000"/> حفظ الصور
+        </button>
+      </div>
+    );
+  };
+
+  // ===== MENU VIEW =====
+  const featured=items.filter(i=>i.featured&&i.available);
+  const currentCover=s.coverImages&&s.coverImages.length>0?s.coverImages[showCoverSlider]:s.cover;
+
+  const [menuSubView,setMenuSubView]=useState("menu"); // menu | about | hours
+
+  const MenuPage=()=>(
+    <div className="app">
+      {/* Header */}
+      <div className="header">
+        <div className="header-top">
+          <div className="cafe-info">
+            {s.logo?<img src={s.logo} className="cafe-logo" alt="logo"/>
+            :<div className="cafe-logo-placeholder">{s.cafeName?.charAt(0)||"ك"}</div>}
+            <div>
+              <div className="cafe-name">{s.cafeName}</div>
+              <span className={`status-badge ${s.isOpen?"status-open":"status-closed"}`}>{s.isOpen?"مفتوح الآن":"مغلق الآن"}</span>
+            </div>
+          </div>
+          <div className="header-btns">
+            <button className="icon-btn" onClick={()=>{setViewMode(m=>m==="grid"?"list":"grid")}}>
+              <Icon name={viewMode==="grid"?"list":"grid"} size={18}/>
+            </button>
+            <button className="icon-btn" onClick={()=>{setView("login")}}>
+              <Icon name="settings" size={18}/>
+            </button>
+            {cartCount>0&&<button className="icon-btn" onClick={()=>setView("order")}>
+              <Icon name="cart" size={18}/>
+              <span className="cart-badge">{cartCount}</span>
+            </button>}
+          </div>
+        </div>
+        <div className="search-bar">
+          <input className="search-input" placeholder="ابحث عن أي صنف..." value={searchQ} onChange={e=>setSearchQ(e.target.value)}/>
+          <div className="search-icon"><Icon name="search" size={16}/></div>
+        </div>
+      </div>
+
+      {/* Cover */}
+      {currentCover&&<div className="cover">
+        <img src={currentCover} alt="cover"/>
+        <div className="cover-overlay"/>
+        <div className="cover-text">
+          <div className="cover-title">{s.cafeName}</div>
+          <div className="cover-sub">{s.tagline}</div>
+        </div>
+        {s.coverImages&&s.coverImages.length>1&&<div style={{position:"absolute",bottom:50,left:0,right:0,display:"flex",justifyContent:"center",gap:6}}>
+          {s.coverImages.map((_,i)=><div key={i} style={{width:6,height:6,borderRadius:"50%",background:i===showCoverSlider?"var(--acc)":"rgba(255,255,255,.4)",transition:".3s"}}/>)}
+        </div>}
+      </div>}
+
+      {/* Sub nav */}
+      <div style={{display:"flex",borderBottom:"1px solid var(--border)",background:"rgba(0,0,0,.2)"}}>
+        {[["menu","القائمة","menu"],["about","عنا","info"],["hours","المواعيد","clock"]].map(([v,label,icon])=>(
+          <div key={v} onClick={()=>setMenuSubView(v)} style={{flex:1,padding:"10px 0",textAlign:"center",fontSize:13,fontWeight:600,color:menuSubView===v?s.primaryColor:"var(--muted)",borderBottom:menuSubView===v?`2px solid ${s.primaryColor}`:"2px solid transparent",cursor:"pointer",transition:".2s"}}>
+            {label}
+          </div>
+        ))}
+      </div>
+
+      {menuSubView==="about"&&<div className="about-page">
+        <div className="about-card">
+          {s.logo&&<img src={s.logo} className="about-avatar" alt="logo"/>}
+          <div className="about-name">{s.cafeName}</div>
+          <div className="about-text">{s.about}</div>
+          {s.address&&<div style={{marginTop:12,fontSize:13,color:"var(--muted)",display:"flex",alignItems:"center",justifyContent:"center",gap:6}}><Icon name="location" size={14}/>{s.address}</div>}
+          <div className="social-icons-row">
+            {Object.entries(s.social||{}).filter(([_,v])=>v).map(([k,v])=>(
+              <a key={k} href={v} target="_blank" rel="noreferrer" className="social-icon-btn">
+                <SocialIcon platform={k} size={20}/>
+              </a>
+            ))}
+          </div>
+        </div>
+        <div className="admin-card">
+          <div style={{display:"flex",flexDirection:"column",gap:8}}>
+            {s.whatsapp&&<div className="info-block"><span className="info-label">واتساب</span><span className="info-value">{s.whatsapp}</span></div>}
+            {s.email&&<div className="info-block"><span className="info-label">البريد</span><span className="info-value" style={{wordBreak:"break-all"}}>{s.email}</span></div>}
+          </div>
+        </div>
+      </div>}
+
+      {menuSubView==="hours"&&<div className="about-page">
+        <div className="admin-card">
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:16}}>
+            <Icon name="clock" size={20} color={s.primaryColor}/>
+            <span style={{fontSize:16,fontWeight:700}}>أوقات العمل</span>
+          </div>
+          {DAYS.map(day=>{
+            const h=s.workHours?.[day];
+            return(
+              <div key={day} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 0",borderBottom:"1px solid var(--border)"}}>
+                <span style={{fontWeight:600}}>{DAY_NAMES[day]}</span>
+                {h?.active?<span style={{color:s.primaryColor,fontWeight:600}}>{h.open} - {h.close}</span>
+                :<span style={{color:"var(--muted)",fontSize:13}}>مغلق</span>}
+              </div>
+            );
+          })}
+        </div>
+      </div>}
+
+      {menuSubView==="menu"&&<>
+        {/* Cats */}
+        <div className="cats-scroll">
+          <div className={`cat-chip ${!activeCat?"active":""}`} onClick={()=>setActiveCat(null)}>🌟 الكل</div>
+          {categories.map(c=>(
+            <div key={c.id} className={`cat-chip ${activeCat===c.id?"active":""}`} onClick={()=>setActiveCat(c.id===activeCat?null:c.id)}>
+              {c.icon} {c.name}
+            </div>
+          ))}
+        </div>
+
+        {/* Featured */}
+        {!activeCat&&!searchQ&&featured.length>0&&<>
+          <div className="section-header">
+            <span className="section-heading">⭐ الأصناف المميزة</span>
+            <span className="see-all" onClick={()=>{}}>عرض الكل</span>
+          </div>
+          <div className="featured-scroll">
+            {featured.map(item=>{
+              const cat=data.categories.find(c=>c.id===item.catId);
+              return(
+                <div key={item.id} className="feat-card" onClick={()=>setItemModal(item)}>
+                  {item.image?<img src={item.image} className="feat-img" alt={item.name}/>
+                  :<div className="feat-img-ph">{cat?.icon||"☕"}</div>}
+                  <div className="feat-info">
+                    <div className="feat-name">{item.name}</div>
+                    <div className="feat-price">{item.price} {s.currency}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="divider"/>
+        </>}
+
+        {/* Items */}
+        {filteredItems.length===0?<div className="empty"><div className="empty-icon">🔍</div><div>لا توجد أصناف</div></div>
+        : viewMode==="grid"
+          ?<div className="items-grid">
+            {filteredItems.map(item=>{
+              const cat=data.categories.find(c=>c.id===item.catId);
+              return(
+                <div key={item.id} className="item-card" onClick={()=>setItemModal(item)}>
+                  {item.image?<img src={item.image} className="item-img" alt={item.name}/>
+                  :<div className="item-img-ph">{cat?.icon||"🍽️"}</div>}
+                  {!item.available&&<div className="item-unavail"><span className="unavail-badge">غير متاح</span></div>}
+                  <div className="item-body">
+                    <div className="item-name">{item.name}</div>
+                    {item.description&&<div className="item-desc">{item.description}</div>}
+                    <div className="item-footer">
+                      <span className="item-price">{item.price} {s.currency}</span>
+                      {item.available&&<button className="add-btn" onClick={e=>{e.stopPropagation();addToCart(item)}}><Icon name="plus" size={14} color="#000"/></button>}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          :<div className="items-list">
+            {filteredItems.map(item=>{
+              const cat=data.categories.find(c=>c.id===item.catId);
+              return(
+                <div key={item.id} className="item-list-card" onClick={()=>setItemModal(item)}>
+                  {item.image?<img src={item.image} className="item-list-img" alt={item.name}/>
+                  :<div className="item-list-ph">{cat?.icon||"🍽️"}</div>}
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{fontWeight:700,fontSize:14,marginBottom:4}}>{item.name}</div>
+                    {item.description&&<div style={{fontSize:12,color:"var(--muted)",marginBottom:6,lineHeight:1.5}}>{item.description}</div>}
+                    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                      <span style={{color:"var(--acc)",fontWeight:800,fontSize:14}}>{item.price} {s.currency}</span>
+                      {item.available&&<button className="add-btn" onClick={e=>{e.stopPropagation();addToCart(item)}}><Icon name="plus" size={14} color="#000"/></button>}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        }
+      </>}
+
+      {/* Cart bar */}
+      {cartCount>0&&menuSubView==="menu"&&<div className="bottom-cart">
+        <div className="cart-bar" onClick={()=>setView("order")}>
+          <div className="cart-bar-left">
+            <span className="cart-count-badge">{cartCount}</span>
+            <span className="cart-bar-title">عرض الطلب</span>
+          </div>
+          <span className="cart-bar-total">{cartTotal} {s.currency}</span>
+        </div>
+      </div>}
+
+      {itemModal&&<ItemModal item={itemModal} onClose={()=>setItemModal(null)}/>}
+    </div>
+  );
+
+  // ===== ORDER PAGE =====
+  const OrderPage=()=>(
+    <div className="order-page">
+      <div className="order-header">
+        <button className="icon-btn" onClick={()=>setView("menu")}><Icon name="back" size={20}/></button>
+        <div className="order-title">تأكيد الطلب</div>
+      </div>
+      <div className="order-body">
+        {/* Order type */}
+        <div className="order-section">
+          <div className="section-title">نوع الطلب</div>
+          <div className="type-grid">
+            {s.delivery?.enabled&&<div className={`type-card ${orderType==="delivery"?"sel":""}`} onClick={()=>setOrderType("delivery")}>
+              <div className="type-icon">🚚</div><div className="type-label">توصيل</div>
+            </div>}
+            {s.pickup?.enabled&&<div className={`type-card ${orderType==="pickup"?"sel":""}`} onClick={()=>setOrderType("pickup")}>
+              <div className="type-icon">🏪</div><div className="type-label">استلام</div>
+            </div>}
+            {s.tableService?.enabled&&<div className={`type-card ${orderType==="table"?"sel":""}`} onClick={()=>setOrderType("table")}>
+              <div className="type-icon">🪑</div><div className="type-label">طاولة</div>
+            </div>}
+          </div>
+        </div>
+
+        {/* Delivery areas */}
+        {orderType==="delivery"&&<div className="order-section">
+          <div className="section-title"><Icon name="map" size={14} color={s.primaryColor}/> منطقة التوصيل</div>
+          <div className="area-grid">
+            {s.delivery?.areas?.map(area=>(
+              <div key={area.id} className={`area-card ${deliveryArea?.id===area.id?"sel":""}`} onClick={()=>setDeliveryArea(area)}>
+                <div className="area-name">{area.name}</div>
+                <div className="area-price">{area.price} {s.currency}</div>
+              </div>
+            ))}
+          </div>
+        </div>}
+
+        {/* Table */}
+        {orderType==="table"&&<div className="order-section">
+          <div className="section-title">رقم الطاولة</div>
+          <input className="order-input" type="number" placeholder="أدخل رقم الطاولة" value={tableNo} onChange={e=>setTableNo(e.target.value)} min={1} max={s.tableService?.tableCount||20}/>
+          <div style={{fontSize:11,color:"var(--muted)"}}>عدد الطاولات المتاحة: {s.tableService?.tableCount||20}</div>
+        </div>}
+
+        {/* Customer info */}
+        <div className="order-section">
+          <div className="section-title">بيانات العميل</div>
+          <input className="order-input" placeholder="الاسم" value={customerInfo.name} onChange={e=>setCustomerInfo(p=>({...p,name:e.target.value}))}/>
+          <input className="order-input" placeholder="رقم الهاتف" type="tel" value={customerInfo.phone} onChange={e=>setCustomerInfo(p=>({...p,phone:e.target.value}))} dir="ltr"/>
+        </div>
+
+        {/* Cart items */}
+        <div className="order-section">
+          <div className="section-title">الأصناف المطلوبة</div>
+          {cart.map(item=>{
+            let p=item.price;
+            if(orderType==="table"&&item.tablePriceAdd)p+=item.tablePriceAdd;
+            return(
+              <div key={item.id} className="cart-item-row">
+                <div className="cart-item-name">{item.name}</div>
+                <div className="cart-item-qty">
+                  <div className="sm-qty-btn" onClick={()=>updateQty(item.id,item.qty-1)}><Icon name="minus" size={12}/></div>
+                  <span style={{fontWeight:700,minWidth:20,textAlign:"center"}}>{item.qty}</span>
+                  <div className="sm-qty-btn" onClick={()=>updateQty(item.id,item.qty+1)}><Icon name="plus" size={12}/></div>
+                </div>
+                <span className="cart-item-price">{(p*item.qty)} {s.currency}</span>
+                <button className="sm-btn danger" style={{marginRight:4}} onClick={()=>removeFromCart(item.id)}><Icon name="trash" size={13}/></button>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Totals */}
+        <div className="order-section">
+          <div className="total-row"><span>المجموع الفرعي</span><span>{cartTotal} {s.currency}</span></div>
+          {deliveryFee>0&&<div className="total-row"><span>رسوم التوصيل ({deliveryArea?.name})</span><span>{deliveryFee} {s.currency}</span></div>}
+          <div className="total-row grand"><span>الإجمالي</span><span style={{color:s.primaryColor}}>{grandTotal} {s.currency}</span></div>
+        </div>
+
+        <button className="submit-btn" onClick={()=>{
+          if(!orderType){showToast("اختر نوع الطلب","error");return;}
+          if(orderType==="delivery"&&!deliveryArea){showToast("اختر منطقة التوصيل","error");return;}
+          if(orderType==="table"&&!tableNo){showToast("أدخل رقم الطاولة","error");return;}
+          if(!customerInfo.name){showToast("أدخل اسمك","error");return;}
+          sendOrder();
+        }}>
+          <SocialIcon platform="whatsapp" size={20}/>
+          إرسال الطلب عبر واتساب
+        </button>
+      </div>
+    </div>
+  );
+
+  // ===== LOGIN PAGE =====
+  const LoginPage=()=>(
+    <div className="app" style={{display:"flex",flexDirection:"column"}}>
+      <div className="header">
+        <div className="header-top">
+          <button className="icon-btn" onClick={()=>setView("menu")}><Icon name="back" size={20}/></button>
+          <span style={{fontWeight:700}}>لوحة التحكم</span>
+          <div/>
+        </div>
+      </div>
+      <div className="login-page">
+        <div className="login-icon">🔐</div>
+        <div className="login-title">كافي صول - الإدارة</div>
+        <div className="login-sub">أدخل كلمة المرور للوصول إلى لوحة التحكم</div>
+        <input className="login-input" type="password" placeholder="••••••••" value={passwordInput} onChange={e=>setPasswordInput(e.target.value)} onKeyPress={e=>e.key==="Enter"&&handleAdminLogin()}/>
+        {pwError&&<div className="pw-error">{pwError}</div>}
+        <button className="login-btn" onClick={handleAdminLogin}>دخول</button>
+      </div>
+    </div>
+  );
+
+  // ===== ADMIN PAGE =====
+  const AdminPage=()=>(
+    <div className="admin-page">
+      <div className="admin-header">
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <button className="icon-btn" onClick={()=>{setView("menu");setAdminAuth(false)}}>
+            <Icon name="back" size={18}/>
+          </button>
+          <span style={{fontWeight:800,fontSize:16}}>لوحة التحكم</span>
+        </div>
+        <button className="admin-btn" style={{padding:"8px 12px",fontSize:12}} onClick={syncToGitHub}>
+          <Icon name="sync" size={14} color="#000"/>{syncStatus||"مزامنة"}
+        </button>
+      </div>
+      <div className="admin-tabs">
+        {[["dashboard","الرئيسية"],["items","الأصناف"],["categories","الفئات"],["covers","الغلاف"],["settings","الإعدادات"]].map(([v,label])=>(
+          <button key={v} className={`a-tab ${adminTab===v?"active":""}`} onClick={()=>setAdminTab(v)}>{label}</button>
+        ))}
+      </div>
+      <div className="admin-body">
+        {adminTab==="dashboard"&&<AdminDashboard/>}
+        {adminTab==="items"&&<AdminItems/>}
+        {adminTab==="categories"&&<AdminCategories/>}
+        {adminTab==="covers"&&<AdminCovers/>}
+        {adminTab==="settings"&&<AdminSettings/>}
+      </div>
+    </div>
+  );
+
+  return(
+    <>
+      <style>{css}</style>
+      {view==="menu"&&<MenuPage/>}
+      {view==="order"&&<OrderPage/>}
+      {view==="login"&&!adminAuth&&<LoginPage/>}
+      {view==="admin"&&adminAuth&&<AdminPage/>}
+      {view==="login"&&adminAuth&&(()=>{setView("admin");return null})()}
+      {toast&&<div className={`toast ${toast.type}`}>{toast.msg}</div>}
+    </>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
